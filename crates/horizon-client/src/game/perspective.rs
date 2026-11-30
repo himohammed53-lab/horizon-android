@@ -566,8 +566,10 @@ impl Game<'_> {
     /// Whether the player's own model shows in the world view (its body or,
     /// while invisible, only its armour and held items).
     pub(super) fn player_model_shown(&self) -> bool {
-        // A shader pack's shadow pass draws the player in first person too (shadowPlayer).
-        (self.own_body_in_view() || self.pack_shadow_casters.1)
+        // In first person the player's body is left out even when a shader pack's shadow pass
+        // could draw it (`shadowPlayer`): its shadow lying on the ground in front of the
+        // camera looked wrong on a phone. Third person still casts it.
+        self.own_body_in_view()
             && self
                 .player
                 .as_ref()
