@@ -1189,6 +1189,23 @@ mod tests {
     const VSH_120: &str = "#version 120\nvarying vec2 texcoord;\nvoid main() {\n    gl_Position = ftransform();\n    \
                            texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;\n}\n";
 
+    /// `gl_FogFragCoord` is a float the vertex stage hands to the fragment stage, written or not
+    /// (MakeUp's fog reads it).
+    #[test]
+    fn the_fog_distance_travels_from_vertex_to_fragment() {
+        let vsh = "#version 120\nvarying vec2 texcoord;\nvoid main() {\n    gl_Position = ftransform();\n    \
+                   texcoord = gl_MultiTexCoord0.xy;\n    gl_FogFragCoord = length((gl_ModelViewMatrix * gl_Vertex).xyz);\n}\n";
+        let fsh = "#version 120\nvarying vec2 texcoord;\n\
+                   void main() { gl_FragColor = vec4(vec3(texcoord, gl_FogFragCoord * 0.01), 1.0); }\n";
+        for vertex in [vsh, VSH_120] {
+            let p = program(
+                &[("composite.vsh", vertex), ("composite.fsh", fsh)],
+                Target::Buffers,
+            );
+            assert!(p.is_ok(), "{:?}", p.err());
+        }
+    }
+
     #[test]
     fn compatibility_programs_translate() {
         let fsh = "#version 120\nuniform sampler2D colortex0;\nuniform sampler2D depthtex0;\nuniform float viewWidth;\n\
