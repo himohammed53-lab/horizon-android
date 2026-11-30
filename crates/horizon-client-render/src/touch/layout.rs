@@ -231,7 +231,7 @@ impl Default for Settings {
             circle_size: 32.0,
             button_scale: 1.0,
             custom_buttons: Vec::new(),
-            analog_movement: false,
+            analog_movement: true,
             sprint_button: true,
             sprint_toggle: false,
             inventory_controls: false,

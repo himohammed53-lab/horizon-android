@@ -7767,7 +7767,8 @@ mod tests {
         }
         Opt::TouchAnalog.cycle(&mut settings, false, [1280, 720]);
         Opt::TouchSprintButton.cycle(&mut settings, false, [1280, 720]);
-        assert!(settings.touch.analog_movement);
+        // On by default, so the toggle turns it off.
+        assert!(!settings.touch.analog_movement);
         assert!(!settings.touch.visible(crate::touch::Control::Sprint));
         Opt::TouchCircleSize.set_slider(&mut settings, 0.75);
         assert_eq!(settings.touch.circle_size, 52.0);

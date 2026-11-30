@@ -282,22 +282,24 @@ fn synth_click() -> Vec<f32> {
         })
         .collect()
 }
-/// A soft swish for changing page: air that brightens as it passes, with no pitch to it.
+/// The page-change sound: a short, clean two-note "tick" in the manner of a console's menu
+/// navigation: a soft sine that rises a little as it starts, with a quiet octave above and a
+/// fast fade. No noise in it, so nothing sounds like a breath.
 fn synth_swipe() -> Vec<f32> {
-    let n = (SYNTH_RATE as f32 * 0.15) as usize;
-    let mut seed = 0x1234_5678u32;
-    let mut low = 0.0f32;
+    let n = (SYNTH_RATE as f32 * 0.13) as usize;
+    let mut phase = 0.0f32;
+    let mut upper = 0.0f32;
     (0..n)
         .map(|i| {
-            let x = i as f32 / n as f32;
-            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            let noise = (seed >> 8) as f32 / (1u32 << 24) as f32 * 2.0 - 1.0;
-            // A one-pole low-pass whose cut-off rises as the swish goes by.
-            let cutoff = 500.0 + 2600.0 * x;
-            let k = 1.0 - (-std::f32::consts::TAU * cutoff / SYNTH_RATE as f32).exp();
-            low += k * (noise - low);
-            let envelope = (std::f32::consts::PI * x).sin().powi(2);
-            1.1 * envelope * low
+            let t = i as f32 / SYNTH_RATE as f32;
+            let attack = (t / 0.002).min(1.0);
+            // A quick glide up into 880 Hz, then steady.
+            let frequency = 880.0 - 260.0 * (-t * 160.0).exp();
+            phase += std::f32::consts::TAU * frequency / SYNTH_RATE as f32;
+            upper += std::f32::consts::TAU * frequency * 2.0 / SYNTH_RATE as f32;
+            let body = phase.sin() * (-t * 34.0).exp();
+            let shine = upper.sin() * (-t * 60.0).exp() * 0.22;
+            0.42 * attack * (body + shine)
         })
         .collect()
 }

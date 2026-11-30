@@ -1998,7 +1998,7 @@ mod tests {
         assert_eq!(settings.mode, Mode::Tap);
         assert_eq!(settings.sensitivity, 1.5);
         assert_eq!(settings.circle_size, 32.0);
-        assert!(!settings.analog_movement);
+        assert!(settings.analog_movement);
         assert!(settings.sprint_button);
         settings.circle_size = f32::NAN;
         settings.sanitize();

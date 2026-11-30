@@ -185,7 +185,14 @@ impl Game<'_> {
     /// a worker under the progress overlay (`LoadingOverlay` over
     /// `ReloadableResourceManager.createReload`'s background executor), so
     /// the window keeps drawing; `drive_pack_reload` applies it.
+    #[track_caller]
     pub(super) fn reload_packs(&mut self) {
+        // Which line asked for it: a reload covers the frame with the Mojang logo and takes no
+        // input, so an unexpected one shows up in the diagnostic report.
+        log::info!(
+            "Horizon: resource reload requested from {}",
+            std::panic::Location::caller()
+        );
         // Pack reload updates tail-owned mob metadata. Keep menus responsive
         // until those resources exist, then apply the latest selection once.
         // A reload already under its overlay finishes first (vanilla's
