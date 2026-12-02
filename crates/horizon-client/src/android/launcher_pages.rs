@@ -1054,6 +1054,7 @@ impl Launcher {
                 || w >= 700.0
                     && (self.catalog.page.is_catalog()
                         || self.catalog.page == Page::Installed
+                        || self.catalog.page == Page::Shaders
                         || self.catalog.page == Page::Skins
                         || self.catalog.page == Page::Settings);
             let tabs = Page::ALL.len() as f32;
@@ -1594,17 +1595,20 @@ impl Launcher {
                 Action::Next,
                 false,
             );
-        } else if page == Page::Installed {
+        } else if page == Page::Installed || page == Page::Shaders {
             use horizon_client::content_files::Kind;
             section_chips(&mut ui, &mut self.targets, w, h, 0.0, page);
+            // The Shaders page is this list for shader packs only, always open.
+            let only = (page == Page::Shaders).then_some(Kind::Shaders);
             let top = if compact { 176.0 } else { 130.0 };
             let bottom = h - 100.0;
             let row_height = if compact { 124.0 } else { 80.0 };
             let total = Kind::ALL
                 .iter()
                 .enumerate()
+                .filter(|(_, k)| !matches!(only, Some(o) if o != **k))
                 .map(|(i, k)| {
-                    54.0 + if self.catalog.sections[i] {
+                    54.0 + if only.is_some() || self.catalog.sections[i] {
                         self.catalog.local.iter().filter(|e| e.kind == *k).count() as f32
                             * row_height
                     } else {
@@ -1617,11 +1621,15 @@ impl Launcher {
             self.list_view = Some([top, bottom, maximum]);
             let mut offset = 0.0;
             for (section, kind) in Kind::ALL.into_iter().enumerate() {
+                if matches!(only, Some(o) if o != kind) {
+                    continue;
+                }
+                let open = only.is_some() || self.catalog.sections[section];
                 let count = self.catalog.local.iter().filter(|e| e.kind == kind).count();
                 let y = top + offset - self.catalog.scroll;
                 let label = format!(
                     "{} {} ({count})",
-                    if self.catalog.sections[section] {
+                    if open {
                         "-"
                     } else {
                         "+"
@@ -1651,7 +1659,7 @@ impl Launcher {
                     );
                 }
                 offset += 54.0;
-                if !self.catalog.sections[section] {
+                if !open {
                     continue;
                 }
                 for (i, item) in self

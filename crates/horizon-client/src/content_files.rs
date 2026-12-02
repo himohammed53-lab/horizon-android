@@ -32,7 +32,8 @@ impl Kind {
         match self {
             Self::Mods => lower.ends_with(".hmod"),
             Self::Packs => lower.ends_with(".zip"),
-            Self::Shaders => lower.ends_with(".zip") || lower.ends_with(".hshader"),
+            // Only Horizon's own light shader packs: the classic OptiFine-style ZIPs are not offered.
+            Self::Shaders => lower.ends_with(".hshader"),
         }
     }
 }
@@ -58,7 +59,7 @@ pub fn validate(
 ) -> crate::Result<bool> {
     if !plain_name(name) || !kind.accepts(name) {
         return Err(
-            "Choose a ZIP pack, .hshader shader pack or sandboxed .hmod matching this folder"
+            "Choose a ZIP resource pack, a .hshader shader pack or a sandboxed .hmod matching this folder"
                 .into(),
         );
     }
@@ -238,10 +239,11 @@ mod tests {
         std::fs::write(&path, archive(&[("pack.mcmeta", b"not JSON")])).unwrap();
         assert!(validate(&path, Kind::Packs, "Test.zip", || false).is_err());
         std::fs::write(&path, archive(&[("shaders/test.fsh", b"shader")])).unwrap();
-        assert!(validate(&path, Kind::Shaders, "Test.zip", || false).is_ok());
+        assert!(validate(&path, Kind::Shaders, "Test.hshader", || false).is_ok());
+        assert!(validate(&path, Kind::Shaders, "Test.zip", || false).is_err());
         assert!(validate(&path, Kind::Packs, "Test.zip", || false).is_err());
         std::fs::write(&path, archive(&[("horizon-shaders.toml", b"manifest")])).unwrap();
-        assert!(validate(&path, Kind::Shaders, "Test.zip", || false).unwrap());
+        assert!(validate(&path, Kind::Shaders, "Test.hshader", || false).unwrap());
         std::fs::write(&path, archive(&[("horizon-mod.toml", b"manifest")])).unwrap();
         assert!(validate(&path, Kind::Mods, "Test.hmod", || false).is_err());
         let content = b"id='test_content'\nname='Content'\nversion='1'\napi='0.2'\ncapabilities=['registries']\n";

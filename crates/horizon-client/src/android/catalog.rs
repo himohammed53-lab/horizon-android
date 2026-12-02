@@ -198,7 +198,7 @@ impl Page {
         }
     }
     pub fn is_catalog(self) -> bool {
-        matches!(self, Self::Packs | Self::Mods | Self::Shaders)
+        matches!(self, Self::Packs | Self::Mods)
     }
 }
 enum Reply {
@@ -280,10 +280,10 @@ impl Catalog {
     pub fn show_installed(&mut self, kind: Option<horizon_client::content_files::Kind>) {
         self.searches.cancel_interest();
         // A mod that was just added shows in the Mods list beside the built-in ones.
-        self.page = if kind == Some(horizon_client::content_files::Kind::Mods) {
-            Page::Mods
-        } else {
-            Page::Installed
+        self.page = match kind {
+            Some(horizon_client::content_files::Kind::Mods) => Page::Mods,
+            Some(horizon_client::content_files::Kind::Shaders) => Page::Shaders,
+            _ => Page::Installed,
         };
         self.scroll = 0.0;
         self.editing = None;
